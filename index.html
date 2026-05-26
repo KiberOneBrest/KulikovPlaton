@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Кликер PRO MAX</title>
+    <style>
+        body {
+            font-family: Arial;
+            text-align: center;
+            background: #111;
+            color: #fff;
+        }
+
+        h1 { margin-top: 40px; }
+
+        #score {
+            font-size: 50px;
+            margin: 20px;
+        }
+
+        #clickBtn {
+            font-size: 30px;
+            padding: 30px 60px;
+            margin: 20px;
+            background: orange;
+            border: none;
+            border-radius: 15px;
+            cursor: pointer;
+        }
+
+        #shopOpenBtn {
+            font-size: 18px;
+            padding: 10px 20px;
+            background: dodgerblue;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+        }
+
+        .shopBtn {
+            font-size: 16px;
+            padding: 10px 20px;
+            margin: 10px;
+            background: limegreen;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            display: block;
+        }
+
+        #shopMenu, #winScreen {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.95);
+            color: white;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+        }
+    </style>
+</head>
+<body>
+
+<h1>Кликер: 67 должен победить 52</h1>
+
+<div id="score">0</div>
+
+<button id="clickBtn" onclick="clickGame()">🔥 КЛИК 🔥</button>
+<br>
+<button id="shopOpenBtn" onclick="openShop()">🛒 Магазин</button>
+
+<p id="info"></p>
+
+<div id="shopMenu">
+    <h2>🛒 Магазин</h2>
+
+    <button class="shopBtn" onclick="buyX2()">
+        ⚡ x2 на 20 сек (500)
+    </button>
+
+    <button class="shopBtn" onclick="buyUpgrade(1)">+100 (500)</button>
+    <button class="shopBtn" onclick="buyUpgrade(2)">+250 (1000)</button>
+    <button class="shopBtn" onclick="buyUpgrade(3)">+1000 (5000)</button>
+    <button class="shopBtn" onclick="buyUpgrade(4)">+10000 (50000)</button>
+
+    <button onclick="closeShop()">❌ Закрыть</button>
+</div>
+
+<div id="winScreen">
+    🎉 ТЫ ПОБЕДИЛ! 🎉
+    <br><br>
+    <button onclick="restart()">Играть снова</button>
+</div>
+
+<script>
+    let score = 0;
+    let baseClick = 10;
+    let clickPower = 10;
+    const goal = 520000;
+
+    let x2Active = false;
+    let x2Timer = null;
+
+    let upgrades = {1:false,2:false,3:false,4:false};
+
+    function clickGame() {
+        score += clickPower;
+        update();
+
+        if (score >= goal) {
+            document.getElementById("winScreen").style.display = "flex";
+        }
+    }
+
+    function buyX2() {
+        if (score >= 500 && !x2Active) {
+            score -= 500;
+            x2Active = true;
+
+            clickPower *= 2;
+            show("⚡ x2 активирован на 20 секунд!");
+
+            x2Timer = setTimeout(() => {
+                clickPower /= 2;
+                x2Active = false;
+                show("⌛ x2 закончился");
+            }, 20000);
+
+        } else if (x2Active) {
+            show("❗ Уже активно");
+        } else {
+            show("❗ Нужно 500");
+        }
+
+        update();
+    }
+
+    function buyUpgrade(id) {
+
+        if (id === 1 && !upgrades[1] && score >= 500) {
+            score -= 500;
+            baseClick += 100;
+            upgrades[1] = true;
+        } 
+        else if (id === 2 && !upgrades[2] && score >= 1000) {
+            score -= 1000;
+            baseClick += 250;
+            upgrades[2] = true;
+        } 
+        else if (id === 3 && !upgrades[3] && score >= 5000) {
+            score -= 5000;
+            baseClick += 1000;
+            upgrades[3] = true;
+        } 
+        else if (id === 4 && !upgrades[4] && score >= 50000) {
+            score -= 50000;
+            baseClick += 10000;
+            upgrades[4] = true;
+        } 
+        else {
+            show("❗ Не хватает или уже куплено");
+            return;
+        }
+
+        recalcClick();
+        show("🔥 Улучшение куплено");
+        update();
+    }
+
+    function recalcClick() {
+        clickPower = baseClick;
+        if (x2Active) clickPower *= 2;
+    }
+
+    function openShop() {
+        document.getElementById("shopMenu").style.display = "flex";
+    }
+
+    function closeShop() {
+        document.getElementById("shopMenu").style.display = "none";
+    }
+
+    function show(text) {
+        document.getElementById("info").innerText = text;
+    }
+
+    function update() {
+        document.getElementById("score").innerText = score;
+    }
+
+    function restart() {
+        score = 0;
+        baseClick = 10;
+        clickPower = 10;
+        upgrades = {1:false,2:false,3:false,4:false};
+
+        x2Active = false;
+        clearTimeout(x2Timer);
+
+        update();
+        document.getElementById("winScreen").style.display = "none";
+        document.getElementById("info").innerText = "";
+    }
+</script>
+
+</body>
+</html>
